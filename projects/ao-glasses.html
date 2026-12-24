@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AO Glasses: Assistive Optics Smart Glasses — Abdulrahman Siddiqui</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="breadcrumb"><a href="../index.html">&larr; Back to portfolio</a></div>
+
+    <header class="report-header">
+      <div class="report-kicker">EE-311 Fundamentals of EE Design &middot; 1st Place Design Competition</div>
+      <h1>AO Glasses: Assistive Optics Smart Glasses</h1>
+      <p class="report-meta">
+        Two-way conversation support for Deaf users: live captions with sound-direction cue in view, fingerspelled replies spoken aloud.<br>
+        Team: Hashem Altajar, Abdullah Siddiqui, Abdulrahman Siddiqui, Moneeruzzaman Toha &middot; KFUPM, December 2026
+      </p>
+    </header>
+
+    <div class="spec-grid">
+      <div><span class="spec-label">Controller</span><span class="spec-value">ESP32-S3-WROOM-1</span></div>
+      <div><span class="spec-label">Custom PCB</span><span class="spec-value">4-layer, 63 &times; 31 mm</span></div>
+      <div><span class="spec-label">Power Rail</span><span class="spec-value">3.3 V (TPS63020 + Li-Po)</span></div>
+      <div><span class="spec-label">Direction Finding</span><span class="spec-value">2&times; INMP441, GCC-PHAT</span></div>
+      <div><span class="spec-label">Unit BOM Cost</span><span class="spec-value">SAR 224.39 (~USD 60)</span></div>
+      <div><span class="spec-label">Estimated Mass</span><span class="spec-value">~56 g clip-on module</span></div>
+    </div>
+
+    <div class="note-box">
+      <strong>My role:</strong> Co-contributed to custom 4-layer PCB layout, SMD/microscope assembly and bring-up, ESP32-S3 firmware,
+      and the dual-microphone GCC-PHAT acoustic direction-finding DSP pipeline alongside system testing and validation.
+    </div>
+
+    <figure>
+      <img src="../assets/ao/prototype-assembled.png" alt="Assembled AO Glasses Prototype B clip-on module">
+      <figcaption>Figure 1. Assembled Prototype B removable clip-on attachment housing the custom 4-layer PCB, Li-Po battery, dual INMP441 microphones, and OLED display.</figcaption>
+    </figure>
+
+    <nav class="toc">
+      <div class="toc-title">Contents</div>
+      <ol>
+        <li><a href="#problem">Problem &amp; System Architecture</a></li>
+        <li><a href="#pcb">Custom 4-Layer PCB &amp; Power Design</a></li>
+        <li><a href="#dsp">Firmware, GCC-PHAT DSP &amp; App</a></li>
+        <li><a href="#testing">Testing &amp; Measured Results</a></li>
+        <li><a href="#lessons">Trade-Offs &amp; Lessons Learned</a></li>
+      </ol>
+    </nav>
+
+    <section id="problem">
+      <h2>1. Problem &amp; System Architecture</h2>
+      <p>
+        Existing captioning apps force Deaf and hard-of-hearing users to look down at a phone screen, breaking eye contact,
+        while commercial caption glasses are typically one-way: they display speech as text without giving signing users a
+        way to reply aloud. Following an interview with an ENT consultant (Dr. Mohammed Al-Bar) and literature review, we
+        scoped AO Glasses around three requirements: live head-mounted captions, a visual cue indicating where speech is
+        coming from, and fingerspelling-to-speech replies in a removable clip-on form factor.
+      </p>
+      <p>
+        The clip-on module captures audio and video and drives the OLED and speaker, while an Android companion app handles
+        speech transcription, MediaPipe hand-landmark tracking, and text-to-speech over a local Wi-Fi hotspot WebSocket link.
+        Moving the OV2640 camera stream off an initial ~0.1 Mb/s UART relay (0.5 fps) onto direct Wi-Fi raised frame rate to
+        roughly 40 fps (80&times; faster).
+      </p>
+
+      <figure>
+        <img src="../assets/ao/system-block-diagram.png" alt="AO Glasses system block diagram">
+        <figcaption>Figure 2. System block diagram of Prototype B: on-board buses (black), Wi-Fi WebSocket links to the companion app (teal), and power distribution (red).</figcaption>
+      </figure>
+    </section>
+
+    <section id="pcb">
+      <h2>2. Custom 4-Layer PCB &amp; Power Design</h2>
+      <p>
+        The custom KiCad board went through two revisions. Revision 2 shrank from 95 &times; 34 mm down to
+        <strong>63 &times; 31 mm</strong> across four layers (39.5% area reduction) while integrating the 24-pin OV2640
+        camera FPC connector directly onto the main ESP32-S3, passing KiCad DRC and ERC with zero violations.
+      </p>
+      <ul>
+        <li><strong>4-Layer Stack-Up (1.6 mm):</strong> <code>F.Cu</code> signal; <code>In1</code> solid ground plane with no signal tracks; <code>In2</code> 3.3 V pour with secondary routing; <code>B.Cu</code> signal.</li>
+        <li><strong>USB Routing:</strong> <code>D+</code> and <code>D&minus;</code> routed ~44.9 mm as a matched pair on the top layer without vias, protected by a <code>USBLC6-2SC6</code> ESD array.</li>
+        <li><strong>Power Path &amp; Regulation:</strong> An <code>AO3401A</code> P-MOSFET and <code>B5819W</code> Schottky diode isolate the 250 mAh Li-Po from the system rail when 5 V USB-C is connected so the <code>MCP73831</code> charger terminates cleanly (~122 mA charge current). A <code>TPS63020</code> buck-boost regulates 3.0&ndash;4.2 V battery or 5 V USB input to a steady 3.28 V rail, with dedicated 2.8 V (<code>XC6206</code>) and 1.2 V (<code>RT9166</code>) LDOs + ferrite bead for the camera.</li>
+      </ul>
+
+      <figure>
+        <img src="../assets/ao/pcb-functional-blocks.png" alt="Annotated 4-layer 63x31 mm PCB functional blocks">
+        <figcaption>Figure 3. Final 63 &times; 31 mm four-layer PCB with functional blocks numbered on front and back sides.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="figure-pair">
+          <img src="../assets/ao/pcb-gerber-top.png" alt="Top copper Gerber render">
+          <img src="../assets/ao/pcb-gerber-bottom.png" alt="Bottom copper Gerber render">
+        </div>
+        <figcaption>Figure 4. Fabrication Gerber renders of the top (left) and bottom (right) copper layers.</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Table 1. Primary hardware components on the custom Prototype B PCB (total unit BOM: SAR 224.39).</caption>
+          <thead>
+            <tr>
+              <th>Ref.</th>
+              <th>Component</th>
+              <th>Function</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>U2</code></td><td>ESP32-S3-WROOM-1-N16R8</td><td>Main MCU: Wi-Fi, I&sup2;S audio, SPI OLED, DVP camera, DSP</td></tr>
+            <tr><td><code>MK1, MK2</code></td><td>2&times; INMP441 MEMS Mic (I&sup2;S)</td><td>16 kHz dual-channel speech capture &amp; DOA (~80 mm spacing)</td></tr>
+            <tr><td><code>J3</code></td><td>OV2640 Camera (24-pin FPC)</td><td>Egocentric hand-shape capture for fingerspelling</td></tr>
+            <tr><td><code>J1</code></td><td>128 &times; 64 OLED (SPI)</td><td>Live captions and sound-direction bearing arrow</td></tr>
+            <tr><td><code>J4</code></td><td>MAX98357A Class-D Amp + Speaker</td><td>I&sup2;S audio output for spoken replies</td></tr>
+            <tr><td><code>U1, L1</code></td><td>TPS63020 Buck-Boost + 1.5 &mu;H</td><td>Regulated 3.3 V rail across full 3.0&ndash;4.2 V Li-Po discharge</td></tr>
+            <tr><td><code>U5, Q1, D2</code></td><td>MCP73831 + AO3401A + B5819W</td><td>USB-C Li-Po charging and load-sharing power path</td></tr>
+            <tr><td><code>U6, U7, L2</code></td><td>XC6206 (2.8 V) &amp; RT9166 (1.2 V)</td><td>Filtered analog/IO and core camera supplies</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <div class="figure-pair">
+          <img src="../assets/ao/pcb-in-hand.jpg" alt="Assembled 63x31 mm 4-layer AO Glasses PCB in hand">
+          <img src="../assets/ao/bench-microscope-solder.jpg" alt="Bench microscope SMD soldering and rework of TPS63020 power stage">
+        </div>
+        <figcaption>Figure 5. Assembled 63 &times; 31 mm four-layer PCB showing ESP32-S3, OV2640 FPC, USB-C, and buck-boost stage (left); bench microscope SMD soldering and bring-up (right).</figcaption>
+      </figure>
+
+      <figure>
+        <div class="figure-pair">
+          <img src="../assets/ao/smd-microscope-assembly.png" alt="Microscope SMD soldering assembly">
+          <img src="../assets/ao/bench-display-check.png" alt="Prototype B OLED display bench check">
+        </div>
+        <figcaption>Figure 6. SMD hand-soldering inspection under the microscope (left) and bench verification of the OLED display and housing (right).</figcaption>
+      </figure>
+    </section>
+
+    <section id="dsp">
+      <h2>3. Firmware, GCC-PHAT Direction Finding &amp; App</h2>
+      <p>
+        Both <code>INMP441</code> MEMS microphones are sampled over I&sup2;S at 16 kHz on the right temple with an ~80 mm
+        baseline (maximum inter-microphone delay |&tau;|<sub>max</sub> &approx; 233 &mu;s &approx; 3.7 samples).
+        Generalized Cross-Correlation with Phase Transform (GCC-PHAT) estimates time difference of arrival to compute bearing,
+        while a head-shadow level cue resolves left/right ambiguity. A two-channel delay-and-sum beamformer attenuates
+        off-axis noise before streaming audio over WebSocket to the companion app, which runs either an on-phone speech model
+        or Gemini 2.5 Flash alongside MediaPipe 21-landmark fingerspelling recognition.
+      </p>
+
+      <figure>
+        <img src="../assets/ao/gcc-phat-geometry.png" alt="Dual-microphone GCC-PHAT direction finding geometry">
+        <figcaption>Figure 7. Top-view geometry of the 80 mm right-temple microphone pair used for GCC-PHAT bearing estimation.</figcaption>
+      </figure>
+    </section>
+
+    <section id="testing">
+      <h2>4. Testing &amp; Measured Results</h2>
+      <figure>
+        <img src="../assets/ao/caption-accuracy-latency.png" alt="Caption word accuracy and latency bar chart">
+        <figcaption>Figure 8. Measured caption word accuracy in low and high noise (left) and end-to-end latency (right) for the local on-phone model versus Gemini 2.5 Flash.</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Table 2. Engineering requirements versus measured Prototype B results.</caption>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Target</th>
+              <th>Measured / Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Caption accuracy (low noise)</td><td>&ge; 85% at 1.5 m</td><td><strong>89.2%</strong> (local), <strong>99.1%</strong> (Gemini) &mdash; Met</td></tr>
+            <tr><td>Caption accuracy (high noise, 3 talkers)</td><td>&ge; 85%</td><td>49.0% (local), 75.7% (Gemini) &mdash; Babble noise limit</td></tr>
+            <tr><td>Caption latency</td><td>&le; 5.0 s</td><td><strong>1.9 s</strong> (local, met); 5.5 s (Gemini)</td></tr>
+            <tr><td>Direction-of-arrival error</td><td>&ge; 80%, &le; 3 s</td><td>9.3&deg; max (simulation); ~15&deg; (prototype, near 1-sample limit)</td></tr>
+            <tr><td>Beamformer off-axis rejection (sim.)</td><td>Front-selective</td><td>&minus;0.4 dB front loss; <strong>22.0 dB</strong> left / <strong>16.1 dB</strong> rear rejection (+17.7 dB SIR)</td></tr>
+            <tr><td>Fingerspelling</td><td>&ge; 85% letters</td><td>15/15 canonical landmark cases; ~40 fps live Wi-Fi streaming</td></tr>
+            <tr><td>Unit component cost</td><td>&le; SAR 800</td><td><strong>SAR 224.39</strong> &mdash; Met</td></tr>
+            <tr><td>Housing size &amp; mass</td><td>&le; 120&times;40&times;30 mm, &le; 100 g</td><td>~70 &times; 36 &times; 16 mm, ~56 g (est.) &mdash; Met</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lessons">
+      <h2>5. Hardware Bring-Up &amp; Lessons Learned</h2>
+      <ul>
+        <li><strong>Power-path rework:</strong> When <code>Q1</code> was unavailable during assembly, we safely reworked the power path during bring-up and confirmed USB-C Li-Po charging worked reliably.</li>
+        <li><strong>SMD stencil discipline &amp; flex cables:</strong> Our first SMD assembly failed and required microscope rework; reseating a stressed 24-pin OV2640 ribbon cable later restored live camera streaming.</li>
+        <li><strong>Acoustic resolution physics:</strong> At 16 kHz, one sample (62.5 &mu;s) across an 80 mm baseline corresponds to ~15&deg; angular resolution near broadside, explaining the measured 15&deg; prototype error; a 3-microphone array or higher sample rate is the clear next step.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span><a href="../index.html">&larr; Back to portfolio</a></span>
+      <span>Abdulrahman Siddiqui &middot; <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>

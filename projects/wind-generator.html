@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synchronous Wind Generator &amp; Wireless ESP32 Tachometer — Abdulrahman Siddiqui</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="breadcrumb"><a href="../index.html">&larr; Back to portfolio</a></div>
+
+    <header class="report-header">
+      <div class="report-kicker">EE-360 Electric Energy Engineering &middot; Electromechanical &amp; Embedded Instrumentation</div>
+      <h1>Vertical-Axis Synchronous Wind Generator &amp; Wireless ESP32 Tachometer</h1>
+      <p class="report-meta">
+        Team: Moneer Toha, Abdullah Siddiqui, Abdulrahman Siddiqui &middot; Instructor: Dr. Mohammed AlMuhaini, KFUPM<br>
+        <a href="https://youtu.be/hyx2t2R8fxw?si=WhSr_mkyVitYwNTq" target="_blank" rel="noopener">Watch 3.5-Minute Demo Video (YouTube)</a>
+      </p>
+    </header>
+
+    <div class="spec-grid">
+      <div><span class="spec-label">Machine Type</span><span class="spec-value">2-Pole, 4-Phase Vertical PMSG</span></div>
+      <div><span class="spec-label">Stator Winding</span><span class="spec-value">4&times; 200-Turn Detachable Coils</span></div>
+      <div><span class="spec-label">Measured Speed</span><span class="spec-value">55 &ndash; 358 RPM (0.9 &ndash; 5.96 Hz)</span></div>
+      <div><span class="spec-label">Series Peak Output</span><span class="spec-value">1.0 V avg / 1.40 V max (&gt;140% gain)</span></div>
+      <div><span class="spec-label">Telemetry MCU</span><span class="spec-value">ESP32-WROOM-32D (12-bit ADC)</span></div>
+      <div><span class="spec-label">Test Instrument</span><span class="spec-value">UNI-T UTD2102CEX+ (100 MHz DSO)</span></div>
+    </div>
+
+    <section>
+      <h2>1. Electromechanical Architecture &amp; Iterative Redesign</h2>
+      <p>
+        We designed, 3D-printed, wound, and tested a vertical-axis permanent-magnet synchronous generator (PMSG) to study the
+        relationship between shaft speed and induced voltage under Faraday&rsquo;s Law
+        (<code>E = &minus;N d&Phi;/dt</code>, <code>N<sub>sync</sub> = 120f / p = 60f RPM</code> for <code>p = 2</code> poles).
+        A central shaft carries four curved Savonius-style vertical blades and a 2-pole permanent-magnet rotor spinning inside a
+        3D-printed cylindrical stator housing four detachable curved bobbins spaced at 0&deg;, 90&deg;, 180&deg;, and 270&deg;.
+      </p>
+      <ul>
+        <li><strong>Air-Gap &amp; Aerodynamic Redesign:</strong> Replaced an initial flat-blade orange prototype (which would not self-rotate and peaked at 0.41 V) with tighter-tolerance stator geometry, four curved vertical-axis scoops, and a custom 3D-printed stabilizer frame.</li>
+        <li><strong>Bearing Drag Trade-Off:</strong> Testing two oversized shaft bearings increased preload and seal drag beyond available starting torque; reverting to a single properly seated ball bearing noticeably reduced starting resistance.</li>
+        <li><strong>Phase-Combining Physics &amp; Rectifier Diagnosis:</strong> An attempted 8-diode <code>1N4007</code> 4-phase full-wave bridge failed to light a red LED because two series silicon junctions drop ~1.4 V, consuming the entire 1.0&ndash;1.4 V peak output. For characterization, we wired opposite 0&deg; and 180&deg; 200-turn coils in series with reversed terminals (<code>E1&ndash;E3</code>) so equal-and-opposite EMFs sum constructively (<code>V<sub>series</sub> &approx; 2V<sub>coil</sub></code>), whereas 90&deg; quadrature coils cannot be summed by terminal reversal alone.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. Experimental Oscilloscope Measurements</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Table 1. Output voltage and speed measured on a UNI-T UTD2102CEX+ digital storage oscilloscope (200 mV/div).</caption>
+          <thead>
+            <tr>
+              <th>Configuration</th>
+              <th>Speed Level</th>
+              <th>Frequency (Hz)</th>
+              <th>Speed (RPM)</th>
+              <th>Pk-Pk (V)</th>
+              <th>Peak (V)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Initial Prototype (1 Coil, Lower Turns)</td><td>Low &ndash; High</td><td>&mdash;</td><td>&mdash;</td><td>0.456 &ndash; 0.824</td><td>0.228 &ndash; 0.412</td></tr>
+            <tr><td>Improved Stator (200 Turns, Single Phase)</td><td>Low</td><td>0.90 &ndash; 1.55</td><td>55 &ndash; 93</td><td>0.392</td><td>0.200</td></tr>
+            <tr><td>Improved Stator (200 Turns, Single Phase)</td><td>Medium</td><td>1.62</td><td>97</td><td>0.956</td><td>0.480</td></tr>
+            <tr><td>Improved Stator (200 Turns, Single Phase)</td><td>High</td><td>5.96</td><td>358</td><td>1.552 (+88%)</td><td>0.780</td></tr>
+            <tr><td><strong>Final Opposite-Phase Series (0&deg; + 180&deg;)</strong></td><td><strong>Medium &ndash; High</strong></td><td><strong>1.62 &ndash; 5.96</strong></td><td><strong>97 &ndash; 358</strong></td><td><strong>~2.00 &ndash; 2.80</strong></td><td><strong>1.00 avg / 1.40 max</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Embedded Wireless ESP32 Smartphone Tachometer</h2>
+      <p>
+        To measure voltage and RPM simultaneously without a bulky bench oscilloscope or contact tachometer drag, we interfaced
+        the combined generator phase to an <strong>ESP32-WROOM-32D</strong> across calibrated 12-bit ADC pin <code>GPIO34</code>
+        and digital reference <code>GPIO27</code>. The firmware samples peak voltage and measures microsecond periods between
+        rising waveform edges to compute electrical frequency and synchronous RPM (<code>N = 60f</code>), hosting an open Wi-Fi
+        access point (<code>WindGen-Monitor</code>, <code>192.168.4.1</code>) that streams live RPM, frequency, peak/RMS voltage,
+        and a real-time scrolling plot to any smartphone browser every 400 ms (cross-checked against the UNI-T oscilloscope).
+      </p>
+      <div class="note-box">
+        <strong>Next-Revision Improvements Identified:</strong> Add laminated soft-iron stator cores (2&ndash;4&times; flux linkage),
+        upgrade to N52 neodymium magnets with 400+ coil turns, and replace <code>1N4007</code> diodes with low-drop
+        <code>1N5819</code> Schottky diodes (~0.25 V drop) in a full-wave voltage-doubler topology to drive DC loads reliably.
+      </div>
+    </section>
+
+    <footer>
+      <span><a href="../index.html">&larr; Back to portfolio</a></span>
+      <span>Abdulrahman Siddiqui &middot; <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>

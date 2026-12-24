@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Two-Stage CMOS Op-Amp (SKY130) — Abdulrahman Siddiqui</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="breadcrumb"><a href="../index.html">&larr; Back to portfolio</a></div>
+
+    <header class="report-header">
+      <div class="report-kicker">Analog IC Design &amp; Physical Verification &middot; Fall 2026</div>
+      <h1>Two-Stage CMOS Miller-Compensated Op-Amp in SKY130</h1>
+      <p class="report-meta">
+        Open-source 130 nm CMOS PDK (SKY130) &middot; Tools: Xschem, ngspice, Magic VLSI, Netgen (LVS)
+      </p>
+    </header>
+
+    <div class="spec-grid">
+      <div><span class="spec-label">Process / Supply</span><span class="spec-value">SKY130 (130 nm), 1.8 V</span></div>
+      <div><span class="spec-label">Load Capacitance</span><span class="spec-value">10 pF</span></div>
+      <div><span class="spec-label">Nominal DC Gain</span><span class="spec-value">78.4 dB</span></div>
+      <div><span class="spec-label">Unity-Gain BW</span><span class="spec-value">4.45 MHz</span></div>
+      <div><span class="spec-label">Phase Margin</span><span class="spec-value">63.5&deg;</span></div>
+      <div><span class="spec-label">PVT Sweep</span><span class="spec-value">45 corners (DRC &amp; LVS clean)</span></div>
+    </div>
+
+    <figure>
+      <img src="../assets/opamp/sky130-opamp-schematic.jpg" alt="Xschem schematic of the SKY130 two-stage CMOS Miller-compensated op-amp">
+      <figcaption>Figure 1. Transistor-level Xschem schematic of the 1.8 V SKY130 two-stage Miller-compensated op-amp (<code>M1</code>&ndash;<code>M8</code>) with four parallel 22.15 &times; 22.15 &mu;m SKY130 MIM compensation capacitors (<code>CC1</code>&ndash;<code>CC4</code>).</figcaption>
+    </figure>
+
+    <section>
+      <h2>1. Circuit Architecture &amp; Sizing</h2>
+      <p>
+        Designed, simulated, laid out, and verified a 1.8 V Miller-compensated two-stage CMOS operational amplifier in the
+        open-source SkyWater 130 nm (<code>SKY130</code>) PDK using a complete schematic-to-post-layout open EDA flow:
+      </p>
+      <ul>
+        <li><strong>First Stage:</strong> NMOS differential input pair (<code>M3, M4</code>, <code>nfet_01v8</code> 4/1) with PMOS active current-mirror load (<code>M5, M6</code>, <code>pfet_01v8</code> 16/1) biased by tail mirror <code>M1</code> (2/1) &rarr; <code>M2</code> (4/1).</li>
+        <li><strong>Second Stage &amp; Compensation:</strong> Common-source PMOS gain stage (<code>M7</code>, <code>pfet_01v8</code> 128/1) with NMOS current-source load (<code>M8</code>, <code>nfet_01v8</code> 16/1), Miller-compensated via four parallel SKY130 MIM capacitors (<code>CC1</code>&ndash;<code>CC4</code>, each 22.15 &times; 22.15 &mu;m) between <code>OUT</code> and internal node <code>X</code>.</li>
+        <li><strong>Physical Layout &amp; Verification:</strong> Completed custom transistor placement, metal routing, and via stacks in <strong>Magic VLSI</strong> with <strong>zero DRC errors</strong>, verified matching <strong>Netgen LVS</strong>, and ran capacitance-extracted post-layout simulations in <strong>ngspice</strong>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. Post-Layout &amp; PVT Verification Summary</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Table 1. Capacitance-extracted simulation results (10 pF load) across nominal and 45 PVT corners.</caption>
+          <thead>
+            <tr>
+              <th>Condition</th>
+              <th>DC Gain (dB)</th>
+              <th>Unity-Gain Bandwidth</th>
+              <th>Phase Margin</th>
+              <th>Verification Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nominal (TT, 1.8 V, 27 &deg;C, C-extracted)</strong></td>
+              <td><strong>78.4 dB</strong></td>
+              <td><strong>4.45 MHz</strong></td>
+              <td><strong>63.5&deg;</strong></td>
+              <td>Magic DRC clean / Netgen LVS matched</td>
+            </tr>
+            <tr>
+              <td><strong>Worst-Case Across 45 PVT Corners</strong><br><small>5 process corners &times; 1.71&ndash;1.89 V &times; 0&ndash;85 &deg;C</small></td>
+              <td><strong>&ge; 64.4 dB</strong></td>
+              <td>&mdash;</td>
+              <td><strong>&ge; 62.5&deg;</strong></td>
+              <td>Stable across all 45 corners</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span><a href="../index.html">&larr; Back to portfolio</a></span>
+      <span>Abdulrahman Siddiqui &middot; <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>

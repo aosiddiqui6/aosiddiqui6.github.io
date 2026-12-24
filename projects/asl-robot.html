@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Humanoid Robotic Hand System for Speech-to-ASL Translation — Abdulrahman Siddiqui</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="breadcrumb"><a href="../index.html">&larr; Back to portfolio</a></div>
+
+    <header class="report-header">
+      <div class="report-kicker">KFUPM IRC-IMR Undergraduate Research &middot; Aug 2025 &ndash; May 2026</div>
+      <h1>Humanoid Robotic Hand System for Speech-to-Sign Language Translation</h1>
+      <p class="report-meta">
+        Hashim AlTujar, Abdullah Siddiqui, Abdulrahman Siddiqui (equal contribution) &middot; Supervised by Dr. Saad Ezzini, KFUPM<br>
+        Research supported by up to SAR 8,000 in funding &middot; Total prototype BOM: ~USD 933 &middot;
+        <a href="https://github.com/HaShinobi/RES201" target="_blank" rel="noopener">GitHub Repository</a>
+      </p>
+    </header>
+
+    <div class="spec-grid">
+      <div><span class="spec-label">Kinematics</span><span class="spec-value">11 DoF / arm (22 DoF bilateral)</span></div>
+      <div><span class="spec-label">Compute</span><span class="spec-value">NVIDIA Jetson Orin Nano (8 GB)</span></div>
+      <div><span class="spec-label">PWM Control</span><span class="spec-value">2&times; PCA9685 over I&sup2;C (50 Hz)</span></div>
+      <div><span class="spec-label">Power Rails</span><span class="spec-value">16 V primary, 12 V &amp; 6 V bucks</span></div>
+      <div><span class="spec-label">On-Device AI</span><span class="spec-value">Whisper + Gemma 3-1B-IT</span></div>
+      <div><span class="spec-label">ASL Coverage</span><span class="spec-value">24/26 static alphabet letters</span></div>
+    </div>
+
+    <div class="note-box">
+      <strong>My role:</strong> Co-developed the bilateral hardware prototype in a 4-person team, focusing on multi-rail power wiring
+      and regulation (6 V / 12 V / 16 V), common-ground fault debugging, PCA9685 / Arduino servo validation, multimeter verification,
+      soldering, and prototype / control-GUI refinement.
+    </div>
+
+    <figure>
+      <img src="../assets/asl/humanoid-dual-arm.jpg" alt="Assembled bilateral 22-DOF humanoid robotic arm platform">
+      <figcaption>Figure 1. Assembled bilateral tendon-driven humanoid robotic arm platform showing forearm servo bays, torso-mounted Jetson Orin Nano and PCA9685 PWM control stack, and live Python bring-up terminal.</figcaption>
+    </figure>
+
+    <section>
+      <h2>1. Overview &amp; Design Objectives</h2>
+      <p>
+        Commercial humanoid signing robots are either cost-prohibitive (&gt;USD 20,000) or too constrained in finger degrees
+        of freedom to form clear American Sign Language (ASL) handshapes. We designed and built a tendon-driven bilateral
+        humanoid upper-limb platform targeting four criteria: bilateral human-scale kinematics (11 DoF per arm), fully
+        on-device speech-to-sign AI without cloud dependency, static ASL alphabet coverage for fingerspelling proper names,
+        and total materials cost below SAR 3,500 (~USD 933).
+      </p>
+      <p>
+        Each hand uses 3D-printed PLA+ segments actuated by nylon monofilament tendons routed through dorsal guides to
+        forearm-mounted servo spools, paired with 8 mm palmar elastic cords for passive finger extension (one servo per finger).
+        In this first-phase evaluation, the right arm was operationally actuated for one-handed fingerspelling while the left
+        arm was mechanically assembled and pre-encoded in the pose dataset for future two-handed signs.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Actuator Sizing &amp; Three-Tier Power Architecture</h2>
+      <p>
+        Torque analysis at the elbow (<em>&tau;</em> &approx; 3.33 N&middot;m worst-case load) motivated a three-tier
+        voltage and torque hierarchy supplied from a single 16 V primary rail. Two DC-DC buck converters step down to 6 V for
+        finger servos, two additional converters supply 12 V for elbow and bicep joints, and shoulder servos run directly off
+        the 16 V rail. All rails share a bonded common ground to prevent ground-loop noise and floating potentials.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Table 1. Actuator selection and multi-rail power distribution across 22 bilateral degrees of freedom.</caption>
+          <thead>
+            <tr>
+              <th>Servo Model</th>
+              <th>Joints Driven</th>
+              <th>Torque (N&middot;m)</th>
+              <th>Voltage (V)</th>
+              <th>Supply Rail</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>DS3218</code> (20 kg)</td><td>5 fingers &times; 2 arms</td><td>1.96</td><td>6</td><td>6 V buck (9 A)</td><td><code>INJS022</code> (2.16 N&middot;m) for thumb rotation</td></tr>
+            <tr><td><code>DS51150</code> (150 kg)</td><td>Elbow, bicep &times; 2</td><td>14.7</td><td>12</td><td>12 V buck</td><td>Ball bearings at elbow pivot; &tau; &approx; 3.33 N&middot;m load</td></tr>
+            <tr><td><code>ASME-05B</code> (380 kg)</td><td>Shoulder &times; 2</td><td>37.3</td><td>16&ndash;24</td><td>16 V primary</td><td>Reinforced PLA+ mounts</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Power Bring-Up Faults Resolved</h3>
+      <ul>
+        <li><strong>Finger-rail brown-out:</strong> An initial 5 V / 5 A rail dropped below the 4.8 V minimum of the 20 kg finger servos under simultaneous actuation; upgrading to a <strong>6 V / 9 A</strong> buck rail held all three rails within &plusmn;5% under peak combined load.</li>
+        <li><strong>Common-ground bonding:</strong> Floating potentials from disconnected return grounds damaged early driver hardware until a strict common-ground bonding procedure and TI-guided output capacitance filtering were instituted.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Embedded Control &amp; On-Device Software Pipeline</h2>
+      <p>
+        An <strong>NVIDIA Jetson Orin Nano (8 GB)</strong> communicates over <code>I2C1</code> to two chained
+        <code>PCA9685</code> 16-channel, 12-bit PWM controllers (addresses <code>0x40</code> and <code>0x41</code>, 50 Hz,
+        32 total channels; logic powered from the Jetson 3.3 V rail). Four concurrent Python daemon threads exchange data
+        through a lock-protected shared-state middleware layer:
+      </p>
+      <ol>
+        <li><strong>Voice Capture (<code>voice_capture.py</code>):</strong> Push-to-talk 16 kHz audio capture transcribed locally via OpenAI Whisper (<code>base</code>).</li>
+        <li><strong>Name Extraction (<code>language_processor_names_only.py</code>):</strong> Few-shot prompted Google <strong>Gemma 3-1B-IT</strong> (greedy decoding) extracts proper names from natural utterances into structured JSON.</li>
+        <li><strong>ASL Pose Mapper (<code>name_letter_json_sender.py</code>):</strong> Maps each of the 24 static ASL letters (A&ndash;Y excluding dynamic J and Z) to 19 normalized joint values loaded from an Excel pose table.</li>
+        <li><strong>Servo Controller (<code>c3.py</code>):</strong> Converts normalized angles to 12-bit PCA9685 PWM counts (<code>SERVOMIN=150</code> to <code>SERVOMAX=600</code>) with 1.0 s letter hold and 1.5 s inter-name pauses.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>4. Experimental Validation &amp; Limitations</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Table 2. Comparison of representative robotic sign-language production platforms.</caption>
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>Arms</th>
+              <th>DoF (Hand/Arm)</th>
+              <th>Sign Coverage</th>
+              <th>On-Device AI</th>
+              <th>Approx. Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Adeyanju et al.</td><td>Single</td><td>~3</td><td>78.4% ASL</td><td>None</td><td>Very low</td></tr>
+            <tr><td>Alabbad et al. (Pepper)</td><td>Bilateral</td><td>Limited</td><td>Static ArSL</td><td>CV</td><td>&gt;USD 20,000</td></tr>
+            <tr><td>Qiao et al.</td><td>Bilateral</td><td>High</td><td>Basic signs (85%)</td><td>Full AI</td><td>Very high</td></tr>
+            <tr><td><strong>This Work</strong></td><td><strong>Bilateral (R active)</strong></td><td><strong>11 per arm</strong></td><td><strong>24/26 static ASL</strong></td><td><strong>Whisper + Gemma</strong></td><td><strong>USD 933</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Mechanical &amp; electrical validation:</strong> Ten full range-of-motion cycles per joint and 60-second horizontal shoulder hold tests showed no permanent PLA+ distortion; all three power rails stayed within &plusmn;5% regulation.</li>
+        <li><strong>Signing &amp; NER accuracy:</strong> All 24 static ASL letters matched reference handshapes visually, and Gemma extracted 100% of single- and multi-name test prompts with zero false positives.</li>
+        <li><strong>Latency bottleneck identified:</strong> End-to-end latency measured ~12 s (vs. 2 s target) because Gemma 3-1B-IT ran in FP32 on the Jetson CPU without GPU offload or int4/int8 quantization. Enabling GPU offload and replacing the general LLM with a lightweight NER model (or quantized inference) is projected to bring latency below 2 s, alongside a future custom PCB replacing breadboard power distribution.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span><a href="../index.html">&larr; Back to portfolio</a></span>
+      <span>Abdulrahman Siddiqui &middot; <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>

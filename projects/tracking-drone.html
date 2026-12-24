@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human-Tracking Quadcopter with Active Targeting — Abdulrahman Siddiqui</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="breadcrumb"><a href="../index.html">&larr; Back to portfolio</a></div>
+
+    <header class="report-header">
+      <div class="report-kicker">Autonomous Robotics &amp; Embedded Vision &middot; 2025 &ndash; 2026</div>
+      <h1>Human-Tracking Quadcopter with Active Targeting</h1>
+      <p class="report-meta">
+        Platform: Pixhawk Flight Controller, NVIDIA Jetson Orin Nano, Dual-Servo Camera Gimbal &amp; Laser Module
+      </p>
+    </header>
+
+    <div class="spec-grid">
+      <div><span class="spec-label">Flight Controller</span><span class="spec-value">Pixhawk</span></div>
+      <div><span class="spec-label">Onboard Compute</span><span class="spec-value">NVIDIA Jetson Orin Nano</span></div>
+      <div><span class="spec-label">Actuation</span><span class="spec-value">Dual-Servo Pan/Tilt Gimbal</span></div>
+      <div><span class="spec-label">Payload</span><span class="spec-value">USB Webcam + Active Laser</span></div>
+    </div>
+
+    <figure>
+      <img src="../assets/drone/tracking-drone-demo.jpg" alt="Human-tracking quadcopter prototype and live vision tracker output">
+      <figcaption>Figure 1. Quadcopter camera-tracking rig on bench demonstration with onboard Jetson Orin Nano vision pipeline locking onto a human target and triggering active laser indication (<code>LASER ON</code>).</figcaption>
+    </figure>
+
+    <section>
+      <h2>1. System Overview</h2>
+      <p>
+        Co-developed an autonomous human-tracking quadcopter prototype combining a Pixhawk flight-controller airframe with an
+        onboard <strong>NVIDIA Jetson Orin Nano</strong> running real-time visual detection and tracking. A front-mounted
+        webcam feeds live frames to the Jetson, which computes target bounding-box offset from frame center and drives a
+        dual-servo pan/tilt camera mount to keep the target centered, triggering a mounted laser indicator once centered
+        within the lock threshold.
+      </p>
+      <ul>
+        <li><strong>Hardware Integration:</strong> Integrated power distribution, Pixhawk avionics wiring, Jetson Orin Nano companion compute, and dual-servo gimbal actuation onto a multi-rotor frame.</li>
+        <li><strong>Closed-Loop Visual Tracking:</strong> Demonstrated live real-time target detection, pan/tilt gimbal tracking, and active target-lock signaling during exhibition testing.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span><a href="../index.html">&larr; Back to portfolio</a></span>
+      <span>Abdulrahman Siddiqui &middot; <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>

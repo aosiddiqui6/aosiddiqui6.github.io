@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8051 Bare-Metal Acoustic Synthesizer — Abdulrahman Siddiqui</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="breadcrumb"><a href="../index.html">&larr; Back to portfolio</a></div>
+
+    <header class="report-header">
+      <div class="report-kicker">EE-390 Microcontrollers &middot; Group 9 &middot; October 2026</div>
+      <h1>8051 Bare-Metal Acoustic Synthesizer &amp; Pitch Verification</h1>
+      <p class="report-meta">
+        Team: Moneeruzzaman Toha, Abdullah Omar Siddiqui, Abdulrahman Omar Siddiqui &middot; KFUPM<br>
+        <a href="https://drive.google.com/file/d/1s8qOD6JZe_FKnqsKthbERvR7xOwp5Wrr/view?usp=sharing" target="_blank" rel="noopener">8051 Assembly Source</a> &middot;
+        <a href="https://drive.google.com/file/d/1Ol0qO68KuGU3NQQv2ybi5mEVHel9hWG_/view?usp=drivesdk" target="_blank" rel="noopener">Board Demo Video</a>
+      </p>
+    </header>
+
+    <div class="spec-grid">
+      <div><span class="spec-label">Microcontroller</span><span class="spec-value">STC89C52RC (8051)</span></div>
+      <div><span class="spec-label">Timer Clock</span><span class="spec-value">921.6 kHz (11.0592 MHz / 12)</span></div>
+      <div><span class="spec-label">Toolchain</span><span class="spec-value">8051 Assembly (Keil)</span></div>
+      <div><span class="spec-label">Sweep Range (K1)</span><span class="spec-value">1000 &ndash; 5000 Hz (20 &times; 5 ms)</span></div>
+      <div><span class="spec-label">Measured Error</span><span class="spec-value">&minus;0.35% to +0.16% (&plusmn;3% spec)</span></div>
+      <div><span class="spec-label">Endpoint Match</span><span class="spec-value">5007.97 Hz vs 5000 Hz (99.84%)</span></div>
+    </div>
+
+    <section>
+      <h2>1. Species Selection &amp; Acoustic Specification</h2>
+      <p>
+        We synthesized two bird calls in bare-metal 8051 assembly using two 16-bit hardware timers driving a buzzer output,
+        with push-buttons selecting each call:
+      </p>
+      <ul>
+        <li>
+          <strong>K1 &mdash; Spotted Crake (<em>Porzana porzana</em>):</strong>
+          Selected for its distinct rising whistle visible in the reference spectrogram (<a href="https://ebird.org/species/spocra1/SA" target="_blank" rel="noopener">eBird reference</a>).
+          Approximated the fundamental rising track as a 1000&ndash;5000 Hz sweep over 100 ms split into twenty 5 ms steps,
+          followed by a 600 ms silent gap (0.7 s call period), playing five consecutive sweeps per press (2.9 s total).
+        </li>
+        <li>
+          <strong>K2 &mdash; Black-crowned Sparrow-Lark (<em>Eremopterix nigriceps</em>):</strong>
+          Synthesized a 3.820 s multi-pitch whistle and silence phrase (2827&ndash;4228 Hz across 53 table records, repeated
+          three times for ~11.46 s total; <a href="https://ebird.org/species/bcslar1/SA" target="_blank" rel="noopener">eBird reference</a>),
+          adjusting nonzero reload values by one count to match our eight-cycle timer update overhead.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. Timer Reload Formulation &amp; Lookup Table</h2>
+      <p>
+        With an 11.0592 MHz crystal, the 8051 timer clock runs at <code>11,059,200 / 12 = 921,600 counts/s</code>.
+        Each table record packs three bytes: <code>[reload_high, reload_low, duration_in_5ms_ticks]</code>.
+        Half-period timer counts and reload registers are computed as:
+      </p>
+      <div class="note-box">
+        <code>H = round(921,600 / (2 &times; f))</code> &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+        <code>reload = 65,536 &minus; (H &minus; 8)</code><br>
+        The 8-count offset compensates for the stopped-timer reload update in our assembly routine.
+        <code>00 00 78</code> encodes 120 ticks (600 ms) of silence, and <code>00 00 00</code> terminates a table.
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Table 1. Derived 20-step lookup table for the K1 Spotted Crake 1000&ndash;5000 Hz rising sweep (100 ms).</caption>
+          <thead>
+            <tr>
+              <th>Time (ms)</th>
+              <th>Target (Hz)</th>
+              <th>Table Bytes (Hex)</th>
+              <th>Time (ms)</th>
+              <th>Target (Hz)</th>
+              <th>Table Bytes (Hex)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>0&ndash;5</td><td>1000.00</td><td><code>FE 3B 01</code></td><td>50&ndash;55</td><td>3105.26</td><td><code>FF 74 01</code></td></tr>
+            <tr><td>5&ndash;10</td><td>1210.53</td><td><code>FE 8B 01</code></td><td>55&ndash;60</td><td>3315.79</td><td><code>FF 7D 01</code></td></tr>
+            <tr><td>10&ndash;15</td><td>1421.05</td><td><code>FE C4 01</code></td><td>60&ndash;65</td><td>3526.32</td><td><code>FF 85 01</code></td></tr>
+            <tr><td>15&ndash;20</td><td>1631.58</td><td><code>FE EE 01</code></td><td>65&ndash;70</td><td>3736.84</td><td><code>FF 8D 01</code></td></tr>
+            <tr><td>20&ndash;25</td><td>1842.11</td><td><code>FF 0E 01</code></td><td>70&ndash;75</td><td>3947.37</td><td><code>FF 93 01</code></td></tr>
+            <tr><td>25&ndash;30</td><td>2052.63</td><td><code>FF 28 01</code></td><td>75&ndash;80</td><td>4157.89</td><td><code>FF 99 01</code></td></tr>
+            <tr><td>30&ndash;35</td><td>2263.16</td><td><code>FF 3C 01</code></td><td>80&ndash;85</td><td>4368.42</td><td><code>FF 9F 01</code></td></tr>
+            <tr><td>35&ndash;40</td><td>2473.68</td><td><code>FF 4E 01</code></td><td>85&ndash;90</td><td>4578.95</td><td><code>FF A3 01</code></td></tr>
+            <tr><td>40&ndash;45</td><td>2684.21</td><td><code>FF 5C 01</code></td><td>90&ndash;95</td><td>4789.47</td><td><code>FF A8 01</code></td></tr>
+            <tr><td>45&ndash;50</td><td>2894.74</td><td><code>FF 69 01</code></td><td>95&ndash;100</td><td>5000.00</td><td><code>FF AC 01</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Measured Pitch Accuracy &amp; Observations</h2>
+      <p>
+        We verified output pins on an oscilloscope during lab bring-up and measured three clearly visible frequency points
+        across the recorded K1 board spectrogram, taking the median across all five sweeps.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Table 2. Recorded K1 board spectrogram pitch measurements versus lookup-table targets (&plusmn;3% specification).</caption>
+          <thead>
+            <tr>
+              <th>Table Target (Hz)</th>
+              <th>Measured (Hz)</th>
+              <th>Pitch Error</th>
+              <th>Within &plusmn;3%</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>3526.32</td><td>3513.86</td><td><strong>&minus;0.35%</strong></td><td>Yes</td></tr>
+            <tr><td>3947.37</td><td>3941.80</td><td><strong>&minus;0.14%</strong></td><td>Yes</td></tr>
+            <tr><td>5000.00</td><td>5007.97</td><td><strong>+0.16%</strong></td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Table tracking accuracy:</strong> All three checked points stayed well within &plusmn;3% of the programmed table (&minus;0.35% to +0.16%, or 99.84% pitch agreement at the 5000 Hz endpoint).</li>
+        <li><strong>Harmonics &amp; source comparison:</strong> Because the 8051 drives a square-wave buzzer rather than a sinusoidal whistle, higher odd harmonics appear more prominently in the board spectrogram. The source spectrogram screenshot also extends closer to ~5.5 kHz (~8.95% above our 5000 Hz table endpoint), showing the precision limit of visual spectrogram reading without raw source audio.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span><a href="../index.html">&larr; Back to portfolio</a></span>
+      <span>Abdulrahman Siddiqui &middot; <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>

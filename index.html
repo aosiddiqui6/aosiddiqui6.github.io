@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abdulrahman Siddiqui — Electrical Engineering Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1>Abdulrahman Siddiqui</h1>
+      <p class="subtitle">B.Sc. Electrical Engineering, King Fahd University of Petroleum &amp; Minerals (KFUPM)</p>
+      <nav class="header-links">
+        <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a>
+      </nav>
+    </header>
+
+    <section>
+      <p>
+        I am a third-year Electrical Engineering student at KFUPM (expected June 2028) working across custom PCB design,
+        embedded hardware bring-up, analog/mixed-signal IC design, and RF/DSP systems. I currently lead the 11-member
+        electrical subteam for KFUPM&rsquo;s MADAR Rover Team and collaborate with faculty on standing-wave oscillator
+        research. Below are technical write-ups, schematics, layouts, and test measurements from my recent builds.
+      </p>
+    </section>
+
+    <section>
+      <h2>Selected Projects</h2>
+      <ul class="project-list">
+        <li class="project-item">
+          <div>
+            <h3 class="project-title"><a href="projects/ao-glasses.html">AO Glasses &mdash; Assistive Optics Smart Glasses</a></h3>
+            <div class="project-meta">EE-311 Final Project &middot; 1st Place, Departmental Design Competition &middot; Dec 2026</div>
+            <p class="project-desc">
+              Clip-on bidirectional communication module for Deaf users built around a 63 &times; 31 mm four-layer ESP32-S3
+              PCB, dual INMP441 microphones with GCC-PHAT acoustic direction finding, TPS63020 buck-boost power path,
+              128 &times; 64 OLED captions, and OV2640 fingerspelling-to-speech pipeline.
+            </p>
+            <div class="project-links">
+              <a href="projects/ao-glasses.html">Read full technical report &rarr;</a>
+            </div>
+          </div>
+          <div class="project-thumb">
+            <a href="projects/ao-glasses.html"><img src="assets/ao/ao-glasses-thumb.jpg" alt="Assembled AO Glasses Prototype B clip-on module"></a>
+          </div>
+        </li>
+
+        <li class="project-item">
+          <div>
+            <h3 class="project-title"><a href="projects/asl-robot.html">Humanoid Robotic Hand System for Speech-to-ASL Translation</a></h3>
+            <div class="project-meta">KFUPM IRC-IMR Undergraduate Research &middot; Aug 2025 &ndash; May 2026</div>
+            <p class="project-desc">
+              Tendon-driven bilateral humanoid arm platform (11 DoF per arm, 22 DoF total) translating spoken English into
+              24 static ASL alphabet letters at ~USD 933 materials cost. Three-tier multi-rail power distribution
+              (16 V primary, 12 V and 6 V buck rails), dual chained PCA9685 PWM drivers over I&sup2;C, and an on-device
+              Jetson Orin Nano pipeline (Whisper + Gemma 3-1B-IT).
+            </p>
+            <div class="project-links">
+              <a href="projects/asl-robot.html">Read full technical report &rarr;</a>
+              <a href="https://github.com/HaShinobi/RES201" target="_blank" rel="noopener">GitHub repository</a>
+            </div>
+          </div>
+          <div class="project-thumb">
+            <a href="projects/asl-robot.html"><img src="assets/asl/humanoid-dual-arm.jpg" alt="Bilateral 22-DOF humanoid ASL robotic arms in lab"></a>
+          </div>
+        </li>
+
+        <li class="project-item">
+          <div>
+            <h3 class="project-title"><a href="projects/sky130-opamp.html">Two-Stage CMOS Miller-Compensated Op-Amp (SKY130)</a></h3>
+            <div class="project-meta">130 nm Open-Source PDK &middot; Xschem, ngspice, Magic, Netgen &middot; Fall 2026</div>
+            <p class="project-desc">
+              Full custom schematic, transistor-level layout, and parasitic-extracted verification of a 1.8 V CMOS op-amp
+              driving a 10 pF load with four parallel SKY130 MIM compensation capacitors. Achieved zero Magic DRC errors,
+              matching Netgen LVS, 78.4 dB DC gain, 4.45 MHz unity-gain bandwidth, and 63.5&deg; phase margin (min.
+              64.4 dB / 62.5&deg; across 45 PVT corners).
+            </p>
+            <div class="project-links">
+              <a href="projects/sky130-opamp.html">Read design summary &rarr;</a>
+            </div>
+          </div>
+          <div class="project-thumb">
+            <a href="projects/sky130-opamp.html"><img src="assets/opamp/sky130-opamp-schematic.jpg" alt="SKY130 two-stage CMOS op-amp Xschem schematic"></a>
+          </div>
+        </li>
+
+        <li class="project-item">
+          <div>
+            <h3 class="project-title"><a href="projects/tracking-drone.html">Human-Tracking Quadcopter with Active Targeting</a></h3>
+            <div class="project-meta">Autonomous Robotics &middot; Jetson Orin Nano, Pixhawk, Dual-Servo Gimbal &middot; 2025 &ndash; 2026</div>
+            <p class="project-desc">
+              Autonomous quadcopter tracking platform pairing a Pixhawk flight controller with an onboard NVIDIA Jetson
+              Orin Nano running real-time vision tracking to steer a dual-servo webcam gimbal and trigger an active
+              targeting laser when locked on center.
+            </p>
+            <div class="project-links">
+              <a href="projects/tracking-drone.html">Read system overview &rarr;</a>
+            </div>
+          </div>
+          <div class="project-thumb">
+            <a href="projects/tracking-drone.html"><img src="assets/drone/tracking-drone-demo.jpg" alt="Human-tracking quadcopter live demonstration"></a>
+          </div>
+        </li>
+
+        <li class="project-item no-thumb">
+          <div>
+            <h3 class="project-title"><a href="projects/madar-rover.html">MADAR Rover &mdash; 24 V Power Distribution &amp; CAN-Bus Architecture</a></h3>
+            <div class="project-meta">Electrical Lead (11-member subteam) &middot; European Rover Challenge 2027 &middot; Sep 2026 &ndash; Present</div>
+            <p class="project-desc">
+              Electrical architecture for a US$60,000 planetary rover built around a 24 V battery system with regulated 24 V
+              and 5 V rails. Designed and fabricated a custom 24 V power distribution and CAN-bus connector PCB in EasyEDA
+              while coordinating motor, chassis, sensor, and science-module integration.
+            </p>
+            <div class="project-links">
+              <a href="projects/madar-rover.html">Read architecture notes &rarr;</a>
+            </div>
+          </div>
+        </li>
+
+        <li class="project-item no-thumb">
+          <div>
+            <h3 class="project-title"><a href="projects/wind-generator.html">Vertical-Axis Synchronous Wind Generator &amp; Wireless ESP32 Tachometer</a></h3>
+            <div class="project-meta">EE-360 Electric Energy Engineering &middot; 3D-Printed 4-Phase PMSG, ESP32 Wi-Fi Web Dashboard</div>
+            <p class="project-desc">
+              Custom 3D-printed 2-pole, 4-phase vertical-axis synchronous wind generator with detachable 200-turn coils,
+              opposite-phase series combining (&gt;140% peak voltage gain to 1.40 V max at 358 RPM), rectifier-drop analysis,
+              and an ESP32-WROOM-32D Wi-Fi access point streaming live non-contact RPM and voltage telemetry to a mobile browser.
+            </p>
+            <div class="project-links">
+              <a href="projects/wind-generator.html">Read experimental report &rarr;</a>
+              <a href="https://youtu.be/hyx2t2R8fxw?si=WhSr_mkyVitYwNTq" target="_blank" rel="noopener">Demo video (YouTube)</a>
+            </div>
+          </div>
+        </li>
+
+        <li class="project-item no-thumb">
+          <div>
+            <h3 class="project-title"><a href="projects/8051-synthesizer.html">8051 Bare-Metal Acoustic Synthesizer &amp; Pitch Verification</a></h3>
+            <div class="project-meta">EE-390 Microcontrollers &middot; STC89C52RC, 8051 Assembly (Keil), Dual 16-Bit Timers &middot; Oct 2026</div>
+            <p class="project-desc">
+              Cycle-accurate bare-metal 8051 assembly synthesizer using an 11.0592 MHz clock and 8-cycle reload compensation
+              to reproduce two multi-pitch bird calls via compact 3-byte lookup tables. Spectrogram measurements across five
+              1000&ndash;5000 Hz sweeps matched table targets within &minus;0.35% to +0.16% (&plusmn;3% spec).
+            </p>
+            <div class="project-links">
+              <a href="projects/8051-synthesizer.html">Read specification &amp; pitch check &rarr;</a>
+              <a href="https://drive.google.com/file/d/1s8qOD6JZe_FKnqsKthbERvR7xOwp5Wrr/view?usp=sharing" target="_blank" rel="noopener">Assembly code</a>
+              <a href="https://drive.google.com/file/d/1Ol0qO68KuGU3NQQv2ybi5mEVHel9hWG_/view?usp=drivesdk" target="_blank" rel="noopener">Demo video</a>
+            </div>
+          </div>
+        </li>
+
+        <li class="project-item no-thumb">
+          <div>
+            <h3 class="project-title"><a href="https://aofsidd.github.io/golden-ball-ee390/" target="_blank" rel="noopener">Project Golden Ball &mdash; Two-Axis Ball Balancer PCB</a></h3>
+            <div class="project-meta">EE-390 Microcontrollers &middot; KiCad, CH552, USB-C, MOSFET Soft-Start &middot; Fall 2026</div>
+            <p class="project-desc">
+              Single-layer KiCad PCB integrating a CH552 microcontroller, dual servos, resistive touchscreen, 5 V USB-C
+              supply, and MOSFET soft-start circuitry with zero DRC/ERC errors. Milled in-house at KFUPM, SMD-soldered,
+              and validated on the bench.
+            </p>
+            <div class="project-links">
+              <a href="https://aofsidd.github.io/golden-ball-ee390/" target="_blank" rel="noopener">View project page &rarr;</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Ongoing Research &amp; Experience</h2>
+      <ul>
+        <li>
+          <strong>Standing-Wave Oscillator (SWO) with Digital Anchor Control</strong> <em>(KFUPM EE Research, Dec 2026 &ndash; Present)</em> &mdash;
+          Collaborating with faculty on modeling and architecture exploration for direct ASK/BPSK modulation in digitally anchored standing-wave oscillators.
+        </li>
+        <li>
+          <strong>Electrical Engineering Intern, SWARM</strong> <em>(Al Kharj, Jun &ndash; Jul 2026)</em> &mdash;
+          Shadowed FPGA, PCB, and DSP teams developing a UAV-mounted stepped-frequency continuous-wave ground-penetrating radar (SFCW-GPR); prototyped SDR workflows with LabVIEW and an NI USRP-2901 and delivered DFT/FFT scripts in MATLAB and Python.
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Abdulrahman Siddiqui &middot; Electrical Engineering, KFUPM</span>
+      <span><a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>
