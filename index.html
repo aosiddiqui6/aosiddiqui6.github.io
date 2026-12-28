@@ -13,15 +13,18 @@
       <p class="subtitle">B.Sc. Electrical Engineering, King Fahd University of Petroleum &amp; Minerals (KFUPM)</p>
       <nav class="header-links">
         <a href="mailto:aosid6@gmail.com">aosid6@gmail.com</a>
+        <a href="resumes/Abdulrahman_Siddiqui_Resume.pdf" target="_blank">Resume (PDF)</a>
       </nav>
     </header>
 
     <section>
       <p>
-        I am a third-year Electrical Engineering student at KFUPM (expected June 2028) working across custom PCB design,
-        embedded hardware bring-up, analog/mixed-signal IC design, and RF/DSP systems. I currently lead the 11-member
-        electrical subteam for KFUPM&rsquo;s MADAR Rover Team and collaborate with faculty on standing-wave oscillator
-        research. Below are technical write-ups, schematics, layouts, and test measurements from my recent builds.
+        I am a third-year Electrical Engineering student at KFUPM (expected June 2028, 3.97 GPA, First Honors) working
+        across embedded systems, multi-layer PCB and power design, motor control, analog/mixed-signal IC design, and
+        RF/DSP systems. I currently co-lead the 11-member electrical subteam for KFUPM&rsquo;s MADAR Mars Rover Team
+        and work as an RF/Mixed-Signal IC Research Assistant at KFUPM&rsquo;s Advanced Electronics Lab on circular
+        standing-wave oscillators. Below are technical write-ups, schematics, layouts, and test measurements from my
+        recent builds.
       </p>
     </section>
 
@@ -49,12 +52,12 @@
         <li class="project-item">
           <div>
             <h3 class="project-title"><a href="projects/asl-robot.html">Humanoid Robotic Hand System for Speech-to-ASL Translation</a></h3>
-            <div class="project-meta">KFUPM IRC-IMR Undergraduate Research &middot; Aug 2025 &ndash; May 2026</div>
+            <div class="project-meta">KFUPM IRC-IMR Undergraduate Research &middot; Mechanical Design, AI Motion Control &amp; Calibration &middot; Aug 2025 &ndash; May 2026</div>
             <p class="project-desc">
               Tendon-driven bilateral humanoid arm platform (11 DoF per arm, 22 DoF total) translating spoken English into
-              24 static ASL alphabet letters at ~USD 933 materials cost. Three-tier multi-rail power distribution
-              (16 V primary, 12 V and 6 V buck rails), dual chained PCA9685 PWM drivers over I&sup2;C, and an on-device
-              Jetson Orin Nano pipeline (Whisper + Gemma 3-1B-IT).
+              24 static ASL alphabet letters at ~USD 933 materials cost. Led mechanical design and assembly, implemented
+              AI-based motion control on a Jetson Orin Nano (Whisper + Gemma 3-1B-IT) with dual chained PCA9685 PWM
+              drivers, and refined handshape accuracy through iterative calibration.
             </p>
             <div class="project-links">
               <a href="projects/asl-robot.html">Read full technical report &rarr;</a>
@@ -105,12 +108,13 @@
 
         <li class="project-item no-thumb">
           <div>
-            <h3 class="project-title"><a href="projects/madar-rover.html">MADAR Rover &mdash; 24 V Power Distribution &amp; CAN-Bus Architecture</a></h3>
-            <div class="project-meta">Electrical Lead (11-member subteam) &middot; European Rover Challenge 2027 &middot; Sep 2026 &ndash; Present</div>
+            <h3 class="project-title"><a href="projects/madar-rover.html">MADAR Mars Rover &mdash; 24&ndash;48 V Power Distribution, CAN-Bus &amp; STM32 Motor Control</a></h3>
+            <div class="project-meta">Electrical Team Co-Lead (11-member subteam) &middot; European Rover Challenge 2027 &middot; Sep 2026 &ndash; Present</div>
             <p class="project-desc">
-              Electrical architecture for a US$60,000 planetary rover built around a 24 V battery system with regulated 24 V
-              and 5 V rails. Designed and fabricated a custom 24 V power distribution and CAN-bus connector PCB in EasyEDA
-              while coordinating motor, chassis, sensor, and science-module integration.
+              Electrical architecture, schematics, wiring diagrams, and high-power 24&ndash;48 V PDB PCBs in EasyEDA for
+              a US$60,000 planetary rover spanning power distribution, motor control, computing, communications, and the
+              powertrain, paired with STM32 (ARM) embedded firmware converting CAN-bus signals into PWM outputs for rover
+              motor control.
             </p>
             <div class="project-links">
               <a href="projects/madar-rover.html">Read architecture notes &rarr;</a>
@@ -153,12 +157,13 @@
 
         <li class="project-item no-thumb">
           <div>
-            <h3 class="project-title"><a href="https://aofsidd.github.io/golden-ball-ee390/" target="_blank" rel="noopener">Project Golden Ball &mdash; Two-Axis Ball Balancer PCB</a></h3>
-            <div class="project-meta">EE-390 Microcontrollers &middot; KiCad, CH552, USB-C, MOSFET Soft-Start &middot; Fall 2026</div>
+            <h3 class="project-title"><a href="https://aofsidd.github.io/golden-ball-ee390/" target="_blank" rel="noopener">Project Golden Ball &mdash; Two-Axis Ball Balancing Platform &amp; Custom PCB</a></h3>
+            <div class="project-meta">EE-390 Microcontrollers &middot; CH552, C &amp; Assembly, PID Control, KiCad Custom PCB &middot; Fall 2026</div>
             <p class="project-desc">
-              Single-layer KiCad PCB integrating a CH552 microcontroller, dual servos, resistive touchscreen, 5 V USB-C
-              supply, and MOSFET soft-start circuitry with zero DRC/ERC errors. Milled in-house at KFUPM, SMD-soldered,
-              and validated on the bench.
+              Developed CH552 firmware in C and Assembly to process resistive touchscreen position data and drive two
+              servos for automatic ball centering using PID control, alongside designing and assembling a compact
+              single-layer KiCad PCB integrating all control, 5 V USB-C power, and MOSFET soft-start electronics onto one
+              board with zero DRC/ERC errors.
             </p>
             <div class="project-links">
               <a href="https://aofsidd.github.io/golden-ball-ee390/" target="_blank" rel="noopener">View project page &rarr;</a>
@@ -169,15 +174,19 @@
     </section>
 
     <section>
-      <h2>Ongoing Research &amp; Experience</h2>
+      <h2>Ongoing Research, Experience &amp; Mentoring</h2>
       <ul>
         <li>
-          <strong>Standing-Wave Oscillator (SWO) with Digital Anchor Control</strong> <em>(KFUPM EE Research, Dec 2026 &ndash; Present)</em> &mdash;
-          Collaborating with faculty on modeling and architecture exploration for direct ASK/BPSK modulation in digitally anchored standing-wave oscillators.
+          <strong>Research Assistant (RF/Mixed-Signal IC) &mdash; Advanced Electronics Lab, KFUPM</strong> <em>(Dec 2026 &ndash; Present)</em> &mdash;
+          Designing a circular standing-wave oscillator (SWO) with digital anchor control using negative resistances, and exploring mixed-signal SWO applications for reconfigurable clocking and direct modulation (ASK/BPSK).
         </li>
         <li>
-          <strong>Electrical Engineering Intern, SWARM</strong> <em>(Al Kharj, Jun &ndash; Jul 2026)</em> &mdash;
-          Shadowed FPGA, PCB, and DSP teams developing a UAV-mounted stepped-frequency continuous-wave ground-penetrating radar (SFCW-GPR); prototyped SDR workflows with LabVIEW and an NI USRP-2901 and delivered DFT/FFT scripts in MATLAB and Python.
+          <strong>Electrical Engineering Intern, SWARM</strong> <em>(Al Kharj, Jul &ndash; Aug 2026)</em> &mdash;
+          Analyzed UAV-mounted radar architecture covering RF acquisition, stepped-frequency operation, and FPGA signal processing; applied DSP techniques in SDR prototyping using MATLAB, Python, and LabVIEW, investigating phase- and amplitude-based direction finding.
+        </li>
+        <li>
+          <strong>KFUPM Peer Mentor</strong> <em>(Electronics: Sep 2026 &ndash; Present; Calculus: Jan &ndash; May 2026; English: Jan &ndash; May 2025)</em> &mdash;
+          Supported students through KFUPM&rsquo;s peer mentoring program, helping a mentee improve from a C grade to full marks on major exams and guiding underperforming students to above-average grades.
         </li>
       </ul>
     </section>
